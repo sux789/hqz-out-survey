@@ -1,7 +1,9 @@
 name: Android Release 发布
 
 # 推送 v* 标签触发：校验 tag == v + build.gradle versionName → 构建签名 APK → 发布到 GitHub Releases（资产不过期）
-# 产物命名：林地外业调查-v<versionName>.apk（即 林地外业调查-<tag>.apk）
+# 产物命名：hqz-out-survey-<tag>.apk（= hqz-out-survey-v<versionName>.apk）
+#   注：GitHub Releases 会剥离资产文件名中的非 ASCII 字符（中文会变成 "-v1.0.0.apk"），
+#   所以资产名用 ASCII 工程名（与仓库名一致），应用显示名仍是「林地外业调查」
 # Secrets 未配置时自动回退 debug 签名（仅供内测）
 on:
   push:
@@ -75,11 +77,11 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
 
-      - name: 重命名 APK（应用名 + 版本）
+      - name: 重命名 APK（工程名 + 版本）
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk \
-            "dist/林地外业调查-${{ github.ref_name }}.apk"
+            "dist/hqz-out-survey-${{ github.ref_name }}.apk"
           ls -lh dist/
 
       - name: 写入运行摘要
@@ -87,7 +89,7 @@ jobs:
           {
             echo "## 林地外业调查 ${{ github.ref_name }}"
             echo ""
-            echo "- 安装包：\`林地外业调查-${{ github.ref_name }}.apk\`"
+            echo "- 安装包：\`hqz-out-survey-${{ github.ref_name }}.apk\`"
             echo "- 下载页：${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
             echo "- appId：\`top.bibook.outsurvey\`"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -101,9 +103,9 @@ jobs:
             林地外业调查 App（Android 安装包）
 
             - 版本：${{ github.ref_name }}
-            - 安装包：`林地外业调查-${{ github.ref_name }}.apk`
+            - 安装包：`hqz-out-survey-${{ github.ref_name }}.apk`
             - 页面资源随包内置；登录与业务数据通过 https://forest.bibook.top/out-survey/ 访问（轨迹断网本机缓存）
             - appId：top.bibook.outsurvey
           # 只传重命名后的签名包（assembleRelease 另留的 app-release-unsigned.apk 不会被通配符带上去）
-          files: dist/林地外业调查-${{ github.ref_name }}.apk
+          files: dist/hqz-out-survey-${{ github.ref_name }}.apk
           fail_on_unmatched_files: true

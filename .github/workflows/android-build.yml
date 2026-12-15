@@ -1,7 +1,7 @@
 name: Android Debug 打包
 
 # 推送 android / 页面资源 / 壳配置自动出 debug 包；也可在 Actions 页手动触发
-# 产物命名：林地外业调查-v<versionName>-debug.apk（工件保留 30 天）
+# 产物命名：hqz-out-survey-v<versionName>-debug.apk（工件保留 30 天；ASCII 工程名，与仓库名一致）
 on:
   workflow_dispatch:
   push:
@@ -57,17 +57,17 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: 重命名 APK（应用名 + 版本 + debug）
+      - name: 重命名 APK（工程名 + 版本 + debug）
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk \
-            "dist/林地外业调查-v${{ steps.ver.outputs.version }}-debug.apk"
+            "dist/hqz-out-survey-v${{ steps.ver.outputs.version }}-debug.apk"
           ls -lh dist/
 
       - name: 上传 APK 工件
         uses: actions/upload-artifact@v4
         with:
-          name: 林地外业调查-v${{ steps.ver.outputs.version }}-debug-apk
-          path: dist/林地外业调查-v${{ steps.ver.outputs.version }}-debug.apk
+          name: hqz-out-survey-v${{ steps.ver.outputs.version }}-debug-apk
+          path: dist/hqz-out-survey-v${{ steps.ver.outputs.version }}-debug.apk
           if-no-files-found: error
           retention-days: 30
