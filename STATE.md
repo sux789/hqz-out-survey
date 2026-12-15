@@ -12,9 +12,9 @@
 - **轨迹**：Leaflet + Esri 卫星底图；watchPosition 节流；每 5 点自动上传；localStorage 断网缓存；GPX 导出。
 - **导出**：Excel 一键（有效值 + 统计 + 字段说明）；SHP zip（WGS-84 点/线图层 + DBF GBK + 说明.txt），后台「下载 SHP」。
 - **已验证**：Python 19 项 + Node photo_tpl 26 项 + photo_exif 20 项；七门门禁 + 全景报告脚本。
-- **部署**：`bash deploy.sh`（预检→备份→同步→appspec→登记→HUP）；APK `top.bibook.outsurvey` 由 Actions 出包。
+- **部署**：`bash deploy.sh`（预检→备份→同步→appspec→登记→HUP）；APK `top.bibook.outsurvey` 由 GitHub Actions 出包（仓库 `sux789/hqz-out-survey`，Releases `v1.0.0` 资产 `hqz-out-survey-v1.0.0.apk`，命名与签名见 `doc/011`）。
 - **头像**：`assets/icon-1024.png` 等 + `static/icon-192.png` + android mipmaps；生成脚本 `tools/make_icon.py`。
-- **最近文档**：doc/010-v1.0_验收与测试说明.md ｜ **活跃约束**：C01–C21
+- **最近文档**：doc/011-v1.0.0_GitHub打包与产物命名.md ｜ **活跃约束**：C01–C21
 - **已知限制**：1. 底表不含几何边界，SHP 只能导出调查点/轨迹线（代表点口径见 doc/007）；2. 底表无林班号/样地号列，参数模板里的这两个占位符渲染为空并折叠分隔符；3. 无全量离线包（在线优先，仅轨迹点断网缓存）；4. COS 真实桶上传需管理员在后台配置凭据后现场验证。
 - **下一步**：1. 线上 `/admin/` 配置 COS 并用测试项目实拍验证对象键；2. 手机实测录入自动保存、水印、轨迹上传；3. 按现场反馈调整水印/字号与目录模板（改程序参数即可，不改代码）。
 

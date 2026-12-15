@@ -71,4 +71,12 @@ bash deploy.sh               # 日常：预检 forest-data → 备份库 → 同
 INSTALL=1 bash deploy.sh     # 首次：附带 pip install -r requirements.txt
 ```
 
-部署后匿名访问 `GET /out-survey/` 应 302 到 `/forest/login?next=/out-survey/`。APK 由 GitHub Actions 在推 `v*` tag 时构建（`top.bibook.outsurvey`），详见 `doc/006`。
+部署后匿名访问 `GET /out-survey/` 应 302 到 `/forest/login?next=/out-survey/`。
+
+APK 由 GitHub Actions 打包并发布 GitHub Releases（`top.bibook.outsurvey`）：
+
+- 最新：<https://github.com/sux789/hqz-out-survey/releases/tag/v1.0.0>（资产 `hqz-out-survey-v1.0.0.apk`）
+- 后续版本：改 `android/app/build.gradle` 的 `versionName` / `versionCode` → 提交 → `git tag -a vX.Y.Z && git push origin vX.Y.Z`（tag 必须等于 `v` + `versionName`）
+- Debug 工件：推 `android/**`、`www/**`、`templates/**`、`static/**` 或手动触发，产物 `hqz-out-survey-v<versionName>-debug-apk`
+
+详见 `doc/011` 与 `doc/006`。
