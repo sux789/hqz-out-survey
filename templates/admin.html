@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1d4d36">
+  <meta name="out-base" content="{{ base }}">
+  <meta name="out-version" content="{{ asset_version }}">
+  <title>调查数据管理 · 林地外业调查</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_version) }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="{{ url_for('static', filename='icon-192.png') }}" alt="林地外业调查">
+      <div><strong>调查数据管理</strong><small>Excel 上传与更新 · SHP 下载 · 照片上云</small></div>
+    </div>
+    <span class="spacer"></span>
+    <span id="currentUser" class="current-user">{{ user }}{% if is_admin %} · 管理员{% endif %}</span>
+    <a class="top-link" href="../">返回 App</a>
+    <button id="logoutButton" class="top-link" type="button">退出</button>
+  </header>
+
+  <main class="page wide admin-page">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">ADMIN</p>
+        <h1>调查数据管理</h1>
+        <p>上传新文件即新建项目；覆盖更新按「唯一ID列」对齐（本应用为 FID：底表无 FID 列时自动生成并保留），
+          已录入字段、照片与轨迹全部保留；写库前自动备份到 instance/backups/。</p>
+      </div>
+    </div>
+
+    <section class="admin-card">
+      <div class="card-heading">
+        <div><h2>上传新项目</h2>
+          <p>第一个 sheet 作为基础数据（必须含「小班号」表头）；可另加「程序参数」sheet 配置功能与照片压缩。</p></div>
+      </div>
+      <label class="drop-box" id="dropBox" for="newFile">
+        <input id="newFile" type="file" accept=".xlsx,.xlsm" hidden>
+        <strong id="newFileName">点击选择或拖入 .xlsx 文件</strong>
+        <span>解析失败会带 Excel 行号提示，不会静默跳过</span>
+      </label>
+      <div class="button-row">
+        <button id="uploadBtn" class="button primary" type="button" disabled>上传并解析</button>
+        <span id="uploadMsg" class="inline-status"></span>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <div class="card-heading">
+        <div><h2>已有项目</h2>
+          <p>只有上传人本人或管理员可以覆盖更新。隐藏（软删除）不删数据，随时可恢复。</p></div>
+        <span class="count-badge" id="projectCount">0 个</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table admin-table">
+          <thead><tr><th>项目文件</th><th>小班</th><th>参数与字段</th><th>照片/上云</th><th>上传人</th><th>上传时间</th><th>操作</th></tr></thead>
+          <tbody id="projectRows"></tbody>
+        </table>
+      </div>
+      <div id="emptyProjects" class="empty-state hidden">还没有项目，先上传一份调查表。</div>
+    </section>
+
+    <section class="admin-card">
+      <div class="card-heading">
+        <div><h2>腾讯云 COS 存储</h2>
+          <p>照片经服务器中转上传 COS；对象键固定以 <code>out-survey/</code> 开头（各 App 上传目录隔离），
+            凭据只存在本应用 SQLite（settings 表），不进代码与 git。</p></div>
+        <span id="storageBadge" class="count-badge">未配置</span>
+      </div>
+      <form id="storageForm" class="storage-form" autocomplete="off">
+        <label class="check-line"><input id="cosEnabled" type="checkbox"> 开启照片上云（关闭时照片仅存服务器本地，COS 状态显示「仅本地」）</label>
+        <label>SecretId<input id="cosSecretId" type="text" placeholder="腾讯云 API SecretId"></label>
+        <label>SecretKey<input id="cosSecretKey" type="password" placeholder="留空表示保持已保存的密钥不变"></label>
+        <label>Bucket<input id="cosBucket" type="text" placeholder="例如 forest-1300000000"></label>
+        <label>Region<input id="cosRegion" type="text" placeholder="ap-guangzhou"></label>
+        <label>对象前缀（App 隔离）<input id="cosPrefix" type="text" placeholder="out-survey" title="只允许 out-survey 或其子目录"></label>
+        <div class="button-row form-actions">
+          <button id="saveStorage" class="button primary" type="submit">保存存储设置</button>
+          <span id="storageMsg" class="inline-status"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-card">
+      <div class="card-heading">
+        <div><h2>照片上云状态</h2>
+          <p>每张照片本地保留一份并尝试上传 COS；上传失败可点「重试上云」。失败原因会原样显示。</p></div>
+        <div class="heading-actions">
+          <select id="photoStateFilter" class="compact-select">
+            <option value="">全部状态</option>
+            <option value="cos_ok">已上云</option>
+            <option value="local">仅本地</option>
+            <option value="cos_failed">上云失败</option>
+          </select>
+          <button id="refreshPhotos" class="button secondary small" type="button">刷新</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table admin-table">
+          <thead><tr><th>照片</th><th>项目 / 小班</th><th>文件名</th><th>状态</th><th>上传/重试</th><th>错误信息</th><th>操作</th></tr></thead>
+          <tbody id="photoRows"></tbody>
+        </table>
+      </div>
+      <div id="emptyPhotos" class="empty-state hidden">还没有照片。</div>
+    </section>
+
+    <section class="admin-card">
+      <div class="card-heading">
+        <div><h2>操作日志</h2>
+          <p>记录录入、拍照、轨迹、导出与上传/覆盖/隐藏等关键动作。</p></div>
+        <button id="refreshLogs" class="button secondary small" type="button">刷新日志</button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table audit-table">
+          <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th></tr></thead>
+          <tbody id="auditRows"></tbody>
+        </table>
+      </div>
+      <div id="emptyLogs" class="empty-state hidden">暂无操作日志。</div>
+    </section>
+  </main>
+
+  <div id="updateModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h2>覆盖更新</h2><button id="updateClose" class="icon-button dark" type="button" aria-label="关闭">×</button></div>
+      <p class="modal-target" id="updateTarget"></p>
+      <label class="drop-box small" for="updateFile">
+        <input id="updateFile" type="file" accept=".xlsx,.xlsm" hidden>
+        <strong id="updateFileName">选择新的 Excel 文件</strong>
+        <span>先预检，再输入原项目文件名确认</span>
+      </label>
+      <div class="button-row"><button id="previewBtn" class="button primary" type="button" disabled>1. 预检</button><span id="updateMsg" class="inline-status"></span></div>
+      <div id="previewBox" class="preview-box hidden"></div>
+      <div id="confirmBox" class="confirm-box hidden">
+        <label>照原样输入当前项目文件名<input id="confirmName" autocomplete="off"></label>
+        <div class="button-row">
+          <button id="submitBtn" class="button primary" type="button">2. 确认覆盖</button>
+          <span class="inline-status">写库前自动备份到 instance/backups/；匹配行保留已录入字段、照片与轨迹</span>
+        </div>
+      </div>
+      <p id="updateError" class="login-error"></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="{{ url_for('static', filename='admin.js', v=asset_version) }}"></script>
+</body>
+</html>

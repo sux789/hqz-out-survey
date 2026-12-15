@@ -1,0 +1,9 @@
+code: out-survey
+name: 林地外业调查
+prefix: /out-survey
+root: /home/www/bibook_deploy/apps/out-survey
+factory: app:create_app
+static_url_path: /out-survey/static
+auth: global
+description: 林地外业调查（Excel 驱动录入 + 拍照/轨迹上传 + 腾讯云 COS + SHP 导出）
+enabled: true

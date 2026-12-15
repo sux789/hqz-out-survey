@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#327f58"/><stop offset="1" stop-color="#123726"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.34" r="0.62">
+      <stop offset="0" stop-color="#7fc497" stop-opacity="0.35"/><stop offset="1" stop-color="#7fc497" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#glow)"/>
+  <!-- 等高线 -->
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="10">
+    <path d="M60 720 C 220 610, 380 660, 520 600 S 820 520, 980 590"/>
+    <path d="M70 800 C 240 700, 400 740, 540 680 S 840 600, 990 660"/>
+    <path d="M90 880 C 250 790, 420 820, 560 770 S 850 690, 990 740"/>
+  </g>
+  <!-- 林 -->
+  <text x="512" y="650" text-anchor="middle" font-family="PingFang SC, STHeiti, Microsoft YaHei, sans-serif"
+        font-size="560" font-weight="700" fill="#f6f3e6">林</text>
+  <!-- 金色调查样线 + 节点 -->
+  <path d="M212 826 L 412 760 L 616 818 L 812 724" fill="none" stroke="#e2ad4b" stroke-width="26"
+        stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="64 34"/>
+  <g fill="#f6f3e6" stroke="#e2ad4b" stroke-width="16">
+    <circle cx="212" cy="826" r="34"/><circle cx="412" cy="760" r="34"/>
+    <circle cx="616" cy="818" r="34"/><circle cx="812" cy="724" r="34"/>
+  </g>
+  <circle cx="812" cy="724" r="72" fill="none" stroke="#e2ad4b" stroke-opacity="0.45" stroke-width="10"/>
+</svg>

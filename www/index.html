@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1d4d36">
+  <meta name="out-base" content="https://forest.bibook.top/out-survey">
+  <meta name="out-version" content="v1.0.0">
+  <title>林地外业调查</title>
+  <link rel="icon" type="image/png" href="static/favicon.png">
+  <link rel="apple-touch-icon" href="static/icon-192.png">
+  <link rel="stylesheet" href="static/vendor/leaflet.css">
+  <link rel="stylesheet" href="static/style.css?v=v1.0.0">
+</head>
+<body>
+  <header class="topbar">
+    <button id="backButton" class="icon-button hidden" type="button" aria-label="返回">←</button>
+    <div class="brand">
+      <img class="brand-logo" src="static/icon-192.png" alt="林地外业调查">
+      <div><strong>林地外业调查</strong><small id="pageSubtitle">调查项目</small></div>
+    </div>
+    <span class="spacer"></span>
+    <span id="saveStatus" class="save-status hidden"></span>
+    <span id="currentUser" class="current-user hidden"></span>
+    <a id="adminLink" class="top-link hidden" href="admin/">管理</a>
+    <button id="logoutButton" class="top-link hidden" type="button">退出</button>
+  </header>
+
+  <main>
+    <!-- 项目列表 -->
+    <section id="projectsView" class="page narrow">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">FIELD SURVEY</p>
+          <h1>调查项目</h1>
+          <p>选择管理员下发的林地外业调查表，按小班逐项录入基础数据、拍照并记录轨迹。</p>
+        </div>
+        <span class="count-badge" id="projectCount">0 个项目</span>
+      </div>
+      <div id="adminTip" class="notice-card hidden">
+        调查项目由管理员在 <a href="admin/">管理后台</a> 统一上传与更新（Excel 覆盖、下载 SHP 与照片上云也在后台）。
+      </div>
+      <div class="section-heading"><h2>项目文件</h2><span>文件名即项目名称</span></div>
+      <div id="projectList" class="project-list"></div>
+    </section>
+
+    <!-- 小班列表 -->
+    <section id="listView" class="page wide hidden">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">SUBCOMPARTMENTS</p>
+          <h1 id="projectTitle"></h1>
+          <p id="projectMeta"></p>
+        </div>
+        <div class="heading-actions">
+          <a id="exportAll" class="button secondary" href="#" download>导出 Excel</a>
+          <a id="exportShp" class="button secondary" href="#" download>下载 SHP</a>
+        </div>
+      </div>
+      <div class="filter-card">
+        <div class="filter-grid">
+          <label>乡镇（街道）<select id="filterTownship"><option value="">全部乡镇</option></select></label>
+          <label>村委会（社区）<select id="filterVillage"><option value="">全部村</option></select></label>
+          <label class="search-field">搜索<input id="filterSearch" type="search" placeholder="输入小班号或 FID 模糊搜索" autocomplete="off"></label>
+          <button id="resetFilters" class="button secondary" type="button">重置筛选</button>
+        </div>
+        <div class="filter-result"><span id="filterCount"></span><span>点击小班号进入录入 / 拍照 / 轨迹</span></div>
+      </div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead id="subcompartmentHead"></thead>
+          <tbody id="subcompartmentRows"></tbody>
+        </table>
+        <div id="emptySubcompartments" class="empty-state hidden">没有符合条件的小班，请调整筛选。</div>
+      </div>
+    </section>
+
+    <!-- 小班录入 / 拍照 / 轨迹 -->
+    <section id="detailView" class="page survey-page hidden">
+      <div class="survey-heading">
+        <div>
+          <p class="eyebrow">SMALL CLASS SURVEY</p>
+          <h1><span id="subcompartmentTitle"></span><span class="id-chip" id="uidChip"></span></h1>
+          <p id="subcompartmentMeta"></p>
+        </div>
+        <div class="progress-box">
+          <div class="progress-text"><span id="progressText">已填 0/0</span><span id="uidLabel"></span></div>
+          <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        </div>
+      </div>
+
+      <div id="ruleNotice" class="rule-notice">
+        在小班号之后按表头逐行录入基础数据：输入即校验，失焦/停顿后自动保存；留空表示清除录入值（回退到底表值）。
+      </div>
+
+      <section class="entry-card">
+        <div class="card-heading compact">
+          <div><p class="eyebrow">BASE DATA ENTRY</p><h2>基础数据录入</h2>
+            <p>行政区划与小班号来自底表（不可改）；以下字段与 Excel 表头一一对应。</p></div>
+        </div>
+        <div id="entryForm" class="entry-form"></div>
+        <p id="formError" class="form-error hidden"></p>
+      </section>
+
+      <div class="tools-grid">
+        <section id="photoCard" class="tool-card">
+          <div class="card-heading compact">
+            <div><p class="eyebrow">FIELD PHOTOS</p><h2>小班照片</h2>
+              <p id="photoHint">现拍现传：压缩 + 水印后上传服务器，并转存腾讯云 COS（按小班归档）。</p></div>
+          </div>
+          <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+          <div class="button-row">
+            <button id="takePhoto" class="button primary big" type="button">📷 拍照并上传</button>
+            <span id="photoStatus" class="inline-status"></span>
+          </div>
+          <div id="photoList" class="photo-grid"></div>
+        </section>
+
+        <section id="trackCard" class="tool-card track-card">
+          <div class="card-heading compact">
+            <div><p class="eyebrow">SATELLITE TRACK</p><h2>卫星轨迹</h2>
+              <p>记录 WGS-84 定位点并上传到当前小班；每 <strong id="trackGap">5</strong> 秒取一个点。</p></div>
+            <span id="trackBadge" class="track-badge">未记录</span>
+          </div>
+          <div id="trackMap" class="track-map"></div>
+          <div class="track-stats">
+            <span>轨迹点 <strong id="trackPoints">0</strong></span>
+            <span>距离 <strong id="trackDistance">0.00</strong> km</span>
+            <span id="trackAccuracy">等待定位</span>
+          </div>
+          <div class="button-row">
+            <button id="toggleTrack" class="button primary" type="button">开始记录</button>
+            <button id="saveTrack" class="button secondary" type="button">保存并上传轨迹</button>
+            <a id="exportTrack" class="button secondary disabled" href="#" aria-disabled="true">导出 GPX</a>
+          </div>
+          <p id="trackStatus" class="inline-status">卫星底图需要网络；浏览器定位需要授权。</p>
+        </section>
+      </div>
+
+      <div class="bottom-bar">
+        <span id="bottomStatus" class="bottom-status">尚未修改</span>
+        <button id="prevSub" class="button secondary" type="button">上一个小班</button>
+        <button id="nextSub" class="button secondary" type="button">下一个小班</button>
+        <button id="saveButton" class="button primary" type="button">保存录入</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="loginMask" class="login-mask hidden">
+    <div class="login-card">
+      <img class="login-logo" src="static/icon-192.png" alt="林地外业调查">
+      <h1>需要登录</h1>
+      <p>本应用使用森林门户统一账号，请登录后继续。</p>
+      <a id="loginLink" class="button primary wide" href="/forest/login">去登录</a>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="static/vendor/leaflet.js"></script>
+  <script src="static/vendor/piexif.js?v=v1.0.0"></script>
+  <script src="static/photo_exif.js?v=v1.0.0"></script>
+  <script src="static/photo_tpl.js?v=v1.0.0"></script>
+  <script src="static/app.js?v=v1.0.0"></script>
+</body>
+</html>

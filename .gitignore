@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 运行时数据（上传原件、SQLite、备份、运行时照片）
+instance/
+*.sqlite3
+*.db
+.secret_key
+
+# 生成物（派生视图/校验输出，重新生成；C02 禁止手改，不入库）
+out/
+www/static/
+doc/brief.md
+doc/review.md
+doc/health/
+.DS_Store
+# Excel 临时锁文件（打开工作簿时产生）
+.~*
+~$*
+
+# Capacitor / Android 构建
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/local.properties
+android/keystore.properties
+android/*.jks
+*.apk
+*.aab
+node_modules/
+.workbuddy/
+.idea/
+.vscode/
