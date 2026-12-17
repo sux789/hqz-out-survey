@@ -5,12 +5,25 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1d4d36">
   <meta name="out-base" content="https://forest.bibook.top/out-survey">
-  <meta name="out-version" content="v1.0.0">
+  <meta name="out-version" content="v1.0.1">
   <title>林地外业调查</title>
+  <script>
+    // APK 内置页（v1.0.1）：远程登录成功页带 from_app=1 → 跳回本地内置页继续用
+    // （Cookie 留在 WebView CookieManager，CapacitorHttp 发 API 请求会自动携带）
+    (function () {
+      try {
+        if (new URLSearchParams(location.search).get('from_app') !== '1') return;
+        if (!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+          && window.Capacitor.isNativePlatform())) return;
+        if (location.protocol === 'https:' && location.hostname === 'localhost') return;
+        location.replace('https://localhost/index.html');
+      } catch (_) {}
+    })();
+  </script>
   <link rel="icon" type="image/png" href="static/favicon.png">
   <link rel="apple-touch-icon" href="static/icon-192.png">
   <link rel="stylesheet" href="static/vendor/leaflet.css">
-  <link rel="stylesheet" href="static/style.css?v=v1.0.0">
+  <link rel="stylesheet" href="static/style.css?v=v1.0.1">
 </head>
 <body>
   <header class="topbar">
@@ -38,7 +51,7 @@
         <span class="count-badge" id="projectCount">0 个项目</span>
       </div>
       <div id="adminTip" class="notice-card hidden">
-        调查项目由管理员在 <a href="admin/">管理后台</a> 统一上传与更新（Excel 覆盖、下载 SHP 与照片上云也在后台）。
+        调查项目由管理员在 <a id="adminTipLink" href="admin/">管理后台</a> 统一上传与更新（Excel 覆盖、下载 SHP 与照片上云也在后台）。
       </div>
       <div class="section-heading"><h2>项目文件</h2><span>文件名即项目名称</span></div>
       <div id="projectList" class="project-list"></div>
@@ -157,9 +170,10 @@
 
   <div id="toast" class="toast hidden" role="status"></div>
   <script src="static/vendor/leaflet.js"></script>
-  <script src="static/vendor/piexif.js?v=v1.0.0"></script>
-  <script src="static/photo_exif.js?v=v1.0.0"></script>
-  <script src="static/photo_tpl.js?v=v1.0.0"></script>
-  <script src="static/app.js?v=v1.0.0"></script>
+  <script src="static/vendor/piexif.js?v=v1.0.1"></script>
+  <script src="static/photo_exif.js?v=v1.0.1"></script>
+  <script src="static/photo_tpl.js?v=v1.0.1"></script>
+  <script src="static/auth_urls.js?v=v1.0.1"></script>
+  <script src="static/app.js?v=v1.0.1"></script>
 </body>
 </html>

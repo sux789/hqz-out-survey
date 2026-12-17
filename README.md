@@ -41,9 +41,10 @@ bash tools/panorama.sh all                     # 人工智能全景指挥全流�
 ## 测试
 
 ```bash
-/usr/bin/python3 -m unittest discover -s tests -v   # 19 项：工作簿/校验/API/照片/COS/轨迹/导出/覆盖/权限
+/usr/bin/python3 -m unittest discover -s tests -v   # 20 项：工作簿/校验/API/照片/COS/轨迹/导出/覆盖/权限/并发种子
 node tests/test_photo_tpl.js                        # 26 项断言：目录/文件名/水印
 node tests/test_exif.js                             # 20 项：EXIF 读回写
+node tests/test_auth_urls.js                        # 9 项：Web/APK 内置页登录与链接解析
 ```
 
 ## 目录结构
@@ -75,7 +76,7 @@ INSTALL=1 bash deploy.sh     # 首次：附带 pip install -r requirements.txt
 
 APK 由 GitHub Actions 打包并发布 GitHub Releases（`top.bibook.outsurvey`）：
 
-- 最新：<https://github.com/sux789/hqz-out-survey/releases/tag/v1.0.0>（资产 `hqz-out-survey-v1.0.0.apk`）
+- 最新：<https://github.com/sux789/hqz-out-survey/releases/tag/v1.0.1>（资产 `hqz-out-survey-v1.0.1.apk`，修复 APK 内置页登录链接）
 - 后续版本：改 `android/app/build.gradle` 的 `versionName` / `versionCode` → 提交 → `git tag -a vX.Y.Z && git push origin vX.Y.Z`（tag 必须等于 `v` + `versionName`）
 - Debug 工件：推 `android/**`、`www/**`、`templates/**`、`static/**` 或手动触发，产物 `hqz-out-survey-v<versionName>-debug-apk`
 

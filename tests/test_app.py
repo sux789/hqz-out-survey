@@ -8,6 +8,8 @@ import io
 import json
 import shutil
 import tempfile
+import threading
+import time
 import unittest
 import zipfile
 from pathlib import Path
@@ -565,6 +567,49 @@ class AuthAndSeedTests(unittest.TestCase):
             res = client.get("/admin/")
             self.assertEqual(res.status_code, 302)
             self.assertIn("/forest/login", res.headers["Location"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_concurrent_seed_creates_single_project(self):
+        """2 个 worker 并发启动只导入 1 个种子项目（BEGIN IMMEDIATE 抢锁复核）。
+
+        回归：线上首次部署时 gunicorn 2 worker 同时 seed，建出了 2 个同名「工作簿1.xlsx」项目。
+        用慢解析把竞态窗口拉长；未加锁时两个线程都会通过 COUNT 检查并各插一份。
+        """
+        tmp = Path(tempfile.mkdtemp(prefix="outsurvey_seed_race_"))
+        config = {
+            "TESTING": True, "DATABASE": str(tmp / "t.sqlite3"),
+            "UPLOAD_DIR": str(tmp / "u"), "PHOTO_DIR": str(tmp / "p"),
+            "BACKUP_DIR": str(tmp / "b"), "SEED_XLSX": str(DATA_XLSX),
+            "LOCAL_DEV_USER": "管理员", "SECRET_KEY": "unit-test-secret",
+        }
+        original_parse = app_module.parse_blob
+        barrier = threading.Barrier(2)
+        errors = []
+
+        def slow_parse(*args, **kwargs):
+            time.sleep(0.15)
+            return original_parse(*args, **kwargs)
+
+        def boot():
+            try:
+                barrier.wait(timeout=5)
+                app_module.create_app("", dict(config))
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        try:
+            with mock.patch.object(app_module, "parse_blob", side_effect=slow_parse):
+                threads = [threading.Thread(target=boot) for _ in range(2)]
+                for thread in threads:
+                    thread.start()
+                for thread in threads:
+                    thread.join(timeout=20)
+            self.assertEqual(errors, [])
+            app2 = app_module.create_app("", dict(config))
+            projects = app2.test_client().get("/api/projects").get_json()["projects"]
+            self.assertEqual(len(projects), 1)
+            self.assertEqual(projects[0]["filename"], "工作簿1.xlsx")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

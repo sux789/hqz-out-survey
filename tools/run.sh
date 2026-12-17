@@ -68,16 +68,16 @@ else
 fi
 
 CUR_ID=frontend_tests; CUR_NAME="门3 前端纯逻辑"
-echo "== 门3 前端纯逻辑（photo_tpl / photo_exif） =="
+echo "== 门3 前端纯逻辑（photo_tpl / photo_exif / auth_urls） =="
 if [ "$FAST" = 1 ]; then
   skip "--fast 跳过前端逻辑测试"
 elif ! command -v node >/dev/null 2>&1; then
   bad "未安装 Node，无法运行 tests/test_photo_tpl.js"
 else
-  if (cd "$ROOT" && node tests/test_photo_tpl.js >/dev/null && node tests/test_exif.js >/dev/null); then
-    ok "photo_tpl + photo_exif 断言全部通过"
+  if (cd "$ROOT" && node tests/test_photo_tpl.js >/dev/null && node tests/test_exif.js >/dev/null && node tests/test_auth_urls.js >/dev/null); then
+    ok "photo_tpl + photo_exif + auth_urls 断言全部通过"
   else
-    bad "前端纯逻辑测试失败（单独运行 node tests/test_photo_tpl.js 查看）"
+    bad "前端纯逻辑测试失败（单独运行 node tests/test_photo_tpl.js / test_auth_urls.js 查看）"
   fi
 fi
 

@@ -51,7 +51,7 @@ async function api(path, options = {}) {
 }
 function showLogin(loginUrlFromServer) {
   const link = $('#loginLink');
-  if (link) link.href = loginUrlFromServer || url('/forest/login');
+  if (link) link.href = OutAuthUrls.loginUrl(loginUrlFromServer, BASE);
   $('#loginMask').classList.remove('hidden');
   $('#currentUser').classList.add('hidden');
   $('#adminLink').classList.add('hidden');
@@ -66,6 +66,11 @@ function updateTopbar() {
   $('#logoutButton').classList.remove('hidden');
   $('#adminLink').classList.toggle('hidden', me.role !== 'admin');
   $('#adminTip').classList.toggle('hidden', me.role !== 'admin');
+  if (me.role === 'admin') {
+    const adminHref = OutAuthUrls.authUrl(`${BASE}/admin/`, BASE);
+    if ($('#adminLink')) $('#adminLink').href = adminHref;
+    if ($('#adminTipLink')) $('#adminTipLink').href = adminHref;
+  }
 }
 function showView(name) {
   ['projectsView', 'listView', 'detailView'].forEach((id) => {
@@ -1047,8 +1052,8 @@ $('#backButton').addEventListener('click', async () => {
 $('#logoutButton').addEventListener('click', async () => {
   try {
     const data = await api('/api/logout', { method: 'POST' });
-    location.href = data.logout_url || url('/forest/logout');
-  } catch (error) { location.href = url('/forest/logout'); }
+    location.href = OutAuthUrls.authUrl(data.logout_url || '/forest/logout', BASE);
+  } catch (error) { location.href = OutAuthUrls.authUrl('/forest/logout', BASE); }
 });
 $('#filterTownship').addEventListener('change', (event) => {
   state.filters.township = event.target.value;

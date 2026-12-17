@@ -54,7 +54,7 @@ _cos_client = _local_module("cos_client")
 cloud_sync = _local_module("cloud_sync")
 _shp = _local_module("shp_export")
 
-ASSET_VERSION = "v1.0.0"
+ASSET_VERSION = "v1.0.1"
 APP_NAME = "林地外业调查"
 
 default_params = _param_parser.default_params
@@ -615,18 +615,32 @@ def create_app(prefix="", test_config=None):
         seed_path = Path(str(app.config.get("SEED_XLSX") or ""))
         if not str(seed_path) or not seed_path.is_file():
             return
+        stored_file = None
         try:
+            # 2 个 gunicorn worker 同时启动会并发进这里：BEGIN IMMEDIATE 抢写锁后再复核，
+            # 否则会各导入一遍同一个种子（线上实测重复建出 2 个同名「工作簿1.xlsx」项目）。
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT COUNT(*) FROM projects").fetchone()[0] > 0:
+                db.rollback()
+                return
             blob = seed_path.read_bytes()
             parsed = parse_blob(seed_path.name, blob)
             ext = seed_path.suffix.lower()
             stored_name = f"{uuid.uuid4().hex}{ext}"
-            (Path(app.config["UPLOAD_DIR"]) / stored_name).write_bytes(blob)
+            stored_file = Path(app.config["UPLOAD_DIR"]) / stored_name
+            stored_file.write_bytes(blob)
             project_id = insert_project(seed_path.name, stored_name, parsed, "系统初始化")
             log_audit("project.seed", user={"username": "系统初始化", "role": "system"},
                       project_id=project_id, target=seed_path.name,
                       detail={"subcompartments": len(parsed["records"]),
                               "id_column": parsed["id_column"], "fid_auto": parsed["fid_auto"]})
         except Exception as exc:  # 种子失败不能拖垮启动
+            try:
+                db.rollback()
+            except sqlite3.Error:
+                pass
+            if stored_file is not None:
+                stored_file.unlink(missing_ok=True)
             app.logger.warning("初始化示例项目失败：%s", exc)
 
     with app.app_context():

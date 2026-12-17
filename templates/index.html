@@ -7,6 +7,19 @@
   <meta name="out-base" content="{{ base }}">
   <meta name="out-version" content="{{ asset_version }}">
   <title>林地外业调查</title>
+  <script>
+    // APK 内置页（v1.0.1）：远程登录成功页带 from_app=1 → 跳回本地内置页继续用
+    // （Cookie 留在 WebView CookieManager，CapacitorHttp 发 API 请求会自动携带）
+    (function () {
+      try {
+        if (new URLSearchParams(location.search).get('from_app') !== '1') return;
+        if (!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+          && window.Capacitor.isNativePlatform())) return;
+        if (location.protocol === 'https:' && location.hostname === 'localhost') return;
+        location.replace('https://localhost/index.html');
+      } catch (_) {}
+    })();
+  </script>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
@@ -38,7 +51,7 @@
         <span class="count-badge" id="projectCount">0 个项目</span>
       </div>
       <div id="adminTip" class="notice-card hidden">
-        调查项目由管理员在 <a href="admin/">管理后台</a> 统一上传与更新（Excel 覆盖、下载 SHP 与照片上云也在后台）。
+        调查项目由管理员在 <a id="adminTipLink" href="admin/">管理后台</a> 统一上传与更新（Excel 覆盖、下载 SHP 与照片上云也在后台）。
       </div>
       <div class="section-heading"><h2>项目文件</h2><span>文件名即项目名称</span></div>
       <div id="projectList" class="project-list"></div>
@@ -160,6 +173,7 @@
   <script src="{{ url_for('static', filename='vendor/piexif.js', v=asset_version) }}"></script>
   <script src="{{ url_for('static', filename='photo_exif.js', v=asset_version) }}"></script>
   <script src="{{ url_for('static', filename='photo_tpl.js', v=asset_version) }}"></script>
+  <script src="{{ url_for('static', filename='auth_urls.js', v=asset_version) }}"></script>
   <script src="{{ url_for('static', filename='app.js', v=asset_version) }}"></script>
 </body>
 </html>
